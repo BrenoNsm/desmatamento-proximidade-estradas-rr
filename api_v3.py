@@ -515,3 +515,10 @@ def road_landcover_export(kind:str="coverage"):
     except ValueError as e:raise HTTPException(409,str(e))
     if not d["available"]:raise HTTPException(404,"Base viária indisponível")
     return Response(pd.read_parquet(OUT/(kind+".parquet")).to_csv(index=False),media_type="text/csv",headers={"Content-Disposition":f"attachment; filename=mapbiomas-faixas-{kind}.csv"})
+
+
+@app.get("/api/road-landcover/narrative")
+def road_landcover_narrative(resolution:int=5):
+    from road_narrative import read
+    try:return read(resolution)
+    except ValueError as e:raise HTTPException(409,str(e))
