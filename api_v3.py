@@ -477,3 +477,10 @@ def dynamics_export():
     except ValueError as e:raise HTTPException(409,str(e))
     if not d["available"]:raise HTTPException(404,"Transições anuais ainda não processadas")
     return Response(pd.DataFrame(d["transitions"]).to_csv(index=False),media_type="text/csv",headers={"Content-Disposition":"attachment; filename=mapbiomas-transicoes-anuais.csv"})
+
+
+@app.get("/api/dynamics/narrative")
+def dynamics_narrative(resolution:int=5):
+    from dynamics_narrative import read
+    try:return read(resolution)
+    except ValueError as e:raise HTTPException(409,str(e))
