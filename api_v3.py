@@ -460,3 +460,20 @@ def explorer_municipal():
     t=pd.read_parquet(TARGET/"transitions.parquet")
     mun=municipalities()
     return {"available":True,"manifest":m,"municipalities":json.loads(mun.drop(columns="geometry").to_json(orient="records")),"annual":json.loads(c.to_json(orient="records")),"transitions":json.loads(t.to_json(orient="records"))}
+
+
+@app.get("/api/dynamics/transitions")
+def dynamics_transitions():
+    from annual_dynamics import load
+    try:return load()
+    except FileNotFoundError:return {"available":False}
+    except ValueError as e:raise HTTPException(409,str(e))
+
+@app.get("/api/dynamics/export")
+def dynamics_export():
+    from annual_dynamics import load
+    try:d=load()
+    except FileNotFoundError:raise HTTPException(404,"Base municipal indisponível")
+    except ValueError as e:raise HTTPException(409,str(e))
+    if not d["available"]:raise HTTPException(404,"Transições anuais ainda não processadas")
+    return Response(pd.DataFrame(d["transitions"]).to_csv(index=False),media_type="text/csv",headers={"Content-Disposition":"attachment; filename=mapbiomas-transicoes-anuais.csv"})
