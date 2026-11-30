@@ -484,3 +484,34 @@ def dynamics_narrative(resolution:int=5):
     from dynamics_narrative import read
     try:return read(resolution)
     except ValueError as e:raise HTTPException(409,str(e))
+
+
+@app.get("/api/road-landcover")
+def road_landcover_data():
+    from road_landcover import load
+    try:return load()
+    except ValueError as e:raise HTTPException(409,str(e))
+
+@app.get("/api/road-landcover/map")
+def road_landcover_map(municipality:str=""):
+    from road_landcover import zones
+    g=zones()
+    if municipality:g=g[g.CD_MUN==municipality]
+    g=g.to_crs(4326)
+    # Simplification is display-only; reductions use unsimplified polygons.
+    g.geometry=g.geometry.simplify(.0001,preserve_topology=True)
+    return Response(g.to_json(drop_id=True),media_type="application/geo+json")
+
+@app.get("/api/road-landcover/association")
+def road_landcover_association(resolution:int=5,municipality:str=""):
+    from road_association import analyze
+    return analyze(resolution,municipality)
+
+@app.get("/api/road-landcover/export")
+def road_landcover_export(kind:str="coverage"):
+    from road_landcover import OUT,load
+    if kind not in ("coverage","transitions"):raise HTTPException(422,"Tipo inválido")
+    try:d=load()
+    except ValueError as e:raise HTTPException(409,str(e))
+    if not d["available"]:raise HTTPException(404,"Base viária indisponível")
+    return Response(pd.read_parquet(OUT/(kind+".parquet")).to_csv(index=False),media_type="text/csv",headers={"Content-Disposition":f"attachment; filename=mapbiomas-faixas-{kind}.csv"})
