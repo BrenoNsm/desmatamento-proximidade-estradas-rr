@@ -14,3 +14,18 @@
 .municipal-heading{margin-top:24px;padding:12px 0;border-bottom:1px solid #e5ebe7}.municipal-heading h2{font-size:25px}.municipal-detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px;margin:22px 0}.municipal-detail>div{min-width:0}.municipal-panel .metrics{margin-top:18px}.municipal-panel .metric strong{font-size:clamp(18px,2vw,26px);overflow-wrap:anywhere}.municipal-panel .explorer-controls{margin:18px 0}.municipal-panel h3{margin-top:20px}.municipal-panel .chart{min-width:0}@media(max-width:900px){.municipal-detail{grid-template-columns:1fr}}
 
 .historical-dynamics{display:grid;gap:16px;min-width:0}.historical-dynamics .panel{min-width:0}.dynamics-small{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:12px;margin:16px 0}.dynamics-mini{min-width:0;padding:14px;border:1px solid #e1e9e4;border-radius:10px;background:#fbfdfb;display:flex;flex-direction:column;gap:5px}.dynamics-mini h3{font-size:14px;margin:0;min-height:36px}.dynamics-mini strong{font-size:22px;font-variant-numeric:tabular-nums;color:#244b39}.dynamics-mini small{color:#60756b}.dynamics-inline{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:14px 0}.dynamics-inline label{display:flex;align-items:center;gap:8px}.dynamics-inline input[type=checkbox]{accent-color:#287d65}.dynamics-inline .button{font-size:11px;padding:7px 10px}.historical-dynamics summary{cursor:pointer;color:#32644c;padding:10px 0}@media(max-width:600px){.dynamics-small{grid-template-columns:1fr}}
+
+
+.road-view-switch{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 8px}
+.road-view-switch .button{font-size:12px}
+.road-map-frame{position:relative;min-width:0}
+.road-intensity-canvas{height:clamp(480px,70vh,780px)}
+.road-map-status{position:absolute;top:12px;left:12px;right:62px;padding:12px 15px;border-radius:7px;background:#fffffff2;border:1px solid #d5ddd7;color:#354a42;font-size:13px;line-height:1.5;box-shadow:0 4px 16px #203a3020;pointer-events:none}
+.road-map-legends{display:flex;flex-wrap:wrap;gap:12px 28px;padding:16px 0 6px;color:#405d4f;font-size:12px}
+.road-map-legends .legend{padding-top:7px}
+.road-cell-detail{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:12px;align-items:center;padding:14px;border:1px solid #dce7de;border-radius:8px;background:#f6f9f6;margin:12px 0}
+.road-cell-detail strong,.road-cell-detail small{display:block}
+.road-cell-detail strong{font-size:17px;color:#244b39;margin:5px 0}
+.road-cell-detail small{font-size:11px;color:#63796c}
+.road-cell-detail p{font-size:12px;margin:4px 0}
+@media(max-width:760px){.road-intensity-canvas{height:460px}.road-view-switch .button{flex:1 1 125px}}
