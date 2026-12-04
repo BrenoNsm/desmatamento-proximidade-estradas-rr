@@ -538,3 +538,10 @@ def mapbiomas_spatial_export(resolution:int=5,mode:str="change",year:int|None=No
     table["neighbor"]=neighbor;table["permutations"]=permutations;table["resolution_km"]=resolution
     table["seed"]=d["seed"];table["algorithm_version"]=d["version"]
     return Response(table.to_csv(index=False),media_type="text/csv",headers={"Content-Disposition":"attachment; filename=mapbiomas-lisa.csv"})
+
+
+@app.get("/api/mapbiomas/spatial/narrative")
+def mapbiomas_spatial_narrative(resolution:int=5):
+    from spatial_narrative import read
+    try:return read(resolution)
+    except ValueError as e:raise HTTPException(409,str(e))
