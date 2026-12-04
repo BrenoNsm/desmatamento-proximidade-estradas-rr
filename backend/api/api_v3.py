@@ -545,3 +545,20 @@ def mapbiomas_spatial_narrative(resolution:int=5):
     from backend.narratives.spatial_narrative import read
     try:return read(resolution)
     except ValueError as e:raise HTTPException(409,str(e))
+
+
+@app.get("/api/road-landcover/intensity")
+def road_landcover_intensity(resolution:int=5,mode:str="change",year:int=2025,start:int=2020,end:int=2025,code:int=1,municipality:str=""):
+    from backend.analysis.road_intensity import intensity
+    g,threshold,period=intensity(resolution,mode,year,start,end,code,municipality)
+    return {"grid":json.loads(g.to_json(drop_id=True)),"threshold":threshold,"transition":period,"resolution":resolution}
+
+@app.get("/api/road-landcover/intensity/export")
+def road_landcover_intensity_export(resolution:int=5,mode:str="change",year:int=2025,start:int=2020,end:int=2025,code:int=1,municipality:str=""):
+    from backend.analysis.road_intensity import intensity
+    g,threshold,period=intensity(resolution,mode,year,start,end,code,municipality)
+    d=g.drop(columns="geometry").copy()
+    d["mode"]=mode;d["code"]=code if mode=="coverage" else None
+    d["period"]=str(year) if mode=="coverage" else f"{start}-{end}"
+    d["state_positive_p90"]=threshold;d["resolution_km"]=resolution
+    return Response(d.to_csv(index=False),media_type="text/csv",headers={"Content-Disposition":"attachment; filename=mapbiomas-intensidade-viaria.csv"})
