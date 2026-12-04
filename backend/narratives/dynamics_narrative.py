@@ -8,13 +8,13 @@ from datetime import datetime,timezone
 from pathlib import Path
 from urllib.request import Request,urlopen
 from urllib.error import HTTPError,URLError
-from environment_narrative import ROOT,MODEL,ENDPOINT,SKILL,fingerprint,monitoring_context
-from landcover_v3 import sha
-from annual_dynamics import load
+from backend.narratives.environment_narrative import ROOT,MODEL,ENDPOINT,SKILL,fingerprint,monitoring_context
+from backend.acquisition.landcover_v3 import sha
+from backend.acquisition.annual_dynamics import load
 
 VERSION=1
 def context(resolution):
-    from api_v3 import explorer_municipal
+    from backend.api.api_v3 import explorer_municipal
     municipal=explorer_municipal()
     if not municipal["available"]:return None
     dynamics=load()

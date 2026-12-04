@@ -5,8 +5,8 @@ import pytest
 import rasterio
 from rasterio.transform import from_origin
 from shapely.geometry import box
-from pipeline_v2 import AREA
-from environment_v3 import aggregate
+from backend.acquisition.pipeline_v2 import AREA
+from backend.acquisition.environment_v3 import aggregate
 
 def test_raster_aggregation(tmp_path):
     path=tmp_path/"cover.tif"

@@ -1,6 +1,6 @@
 import numpy as np
 import pytest
-from spatial_stats import weights,moran,association
+from backend.analysis.spatial_stats import weights,moran,association
 def test_rook_weights():
     w,n=weights([0,0,1,1,9],[0,1,0,1,9])
     assert list(n)==[2,2,2,2,0]

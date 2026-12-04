@@ -6,11 +6,11 @@ from datetime import datetime, timezone
 import geopandas as gpd
 import pandas as pd
 from shapely import union_all
-from pipeline_v2 import AREA, polygons
-from environment_inpe_v3 import ENDPOINT, union_by_cell
-from download_prodes_v2 import acquire_prodes, sha
+from backend.acquisition.pipeline_v2 import AREA, polygons
+from backend.acquisition.environment_inpe_v3 import ENDPOINT, union_by_cell
+from backend.acquisition.download_prodes_v2 import acquire_prodes, sha
 
-ROOT=Path(__file__).resolve().parent
+from backend.core.paths import ROOT
 LAYERS={"indigenous":"indigenous_area_amazon_biome","conservation":"conservation_units_amazon_biome","residual":"residual_biome"}
 GROUPS=("indigenous_only","conservation_only","both","outside")
 LABELS={"indigenous_only":"Somente TI","conservation_only":"Somente UC","both":"TI e UC","outside":"Fora de TI/UC mapeadas"}

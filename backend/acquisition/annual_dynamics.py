@@ -5,8 +5,8 @@ import json
 from pathlib import Path
 import geopandas as gpd
 import pandas as pd
-from landcover_v3 import ASSET,GROUPS,sha,grouped,reduce
-from municipal_landcover import TARGET,BOUNDARY
+from backend.acquisition.landcover_v3 import ASSET,GROUPS,sha,grouped,reduce
+from backend.acquisition.municipal_landcover import TARGET,BOUNDARY
 
 OUT=TARGET/"dynamics"
 

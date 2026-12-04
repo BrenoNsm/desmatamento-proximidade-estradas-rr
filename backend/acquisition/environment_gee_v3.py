@@ -9,9 +9,9 @@ import ee
 import geopandas as gpd
 import pandas as pd
 import numpy as np
-from environment_v3 import FOREST, OPEN_NATIVE
+from backend.acquisition.environment_v3 import FOREST, OPEN_NATIVE
 
-ROOT=Path(__file__).resolve().parent
+from backend.core.paths import ROOT
 ASSET="projects/mapbiomas-public/assets/brazil/lulc/collection11/mapbiomas_brazil_collection11_coverage_v3"
 SCALE=30
 

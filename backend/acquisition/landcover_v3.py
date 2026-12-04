@@ -9,7 +9,7 @@ import pandas as pd
 import geopandas as gpd
 import numpy as np
 
-ROOT=Path(__file__).resolve().parent
+from backend.core.paths import ROOT
 ASSET="projects/mapbiomas-public/assets/brazil/lulc/collection11/mapbiomas_brazil_collection11_coverage_v3"
 SOURCE="https://brasil.mapbiomas.org/iniciativas-e-produtos/cobertura-e-uso-da-terra/cobertura-30m/cobertura/"
 # Analytical aggregation of the official C11 legend; not the official level-1 hierarchy.

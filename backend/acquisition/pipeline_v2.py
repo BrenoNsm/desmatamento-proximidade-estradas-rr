@@ -15,7 +15,7 @@ import duckdb
 from shapely import make_valid
 from pyproj import CRS
 
-ROOT = Path(__file__).resolve().parent
+from backend.core.paths import ROOT
 OUT = ROOT / "data" / "v2"
 DIST = CRS.from_proj4("+proj=aeqd +lat_0=2 +lon_0=-61 +datum=WGS84 +units=m +no_defs")
 AREA = CRS.from_proj4("+proj=laea +lat_0=2 +lon_0=-61 +datum=WGS84 +units=m +no_defs")
@@ -33,7 +33,7 @@ def acquire(spec, name):
         files = sorted(path.parent.glob(path.stem + ".*")) if path.suffix == ".shp" else [path]
         return path, {"path": str(path), "sha256": {p.name: digest(p) for p in files}}
     if spec.get("wfs"):
-        from download_prodes_v2 import acquire_prodes
+        from backend.acquisition.download_prodes_v2 import acquire_prodes
         return acquire_prodes(spec, ROOT / "data" / "downloads_v2" / name)
     url = spec["url"]
     if not url.startswith("https://"):
@@ -175,6 +175,6 @@ def run(config):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--config", default="research_v2.auto.json")
+    parser.add_argument("--config", default=str(ROOT/"config/research_v2.auto.json"))
     args = parser.parse_args()
     run(json.loads(Path(args.config).read_text(encoding="utf-8")))

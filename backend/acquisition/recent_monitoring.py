@@ -6,9 +6,9 @@ from datetime import date,datetime,timezone,timedelta
 from pathlib import Path
 import geopandas as gpd
 from shapely.geometry import mapping
-from landcover_v3 import sha
+from backend.acquisition.landcover_v3 import sha
 
-ROOT=Path(__file__).resolve().parent
+from backend.core.paths import ROOT
 SOURCES={"fire":{"asset":"FIRMS","url":"https://developers.google.com/earth-engine/datasets/catalog/FIRMS","unit":"pixel-dias com detecção (MODIS, confiança >= 30%)","band":"confidence","scale":1000},
 "rain":{"asset":"UCSB-CHG/CHIRPS/DAILY","url":"https://developers.google.com/earth-engine/datasets/catalog/UCSB-CHG_CHIRPS_DAILY","unit":"mm","band":"precipitation","scale":5566}}
 

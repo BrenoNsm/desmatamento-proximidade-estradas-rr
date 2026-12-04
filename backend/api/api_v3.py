@@ -8,9 +8,9 @@ import numpy as np
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
-from spatial_stats import moran, association
+from backend.analysis.spatial_stats import moran, association
 
-ROOT=Path(__file__).resolve().parent
+from backend.core.paths import ROOT
 app=FastAPI(title="GeoForest Lab",version="3.0.0-experimental")
 
 @lru_cache(maxsize=4)
@@ -21,7 +21,7 @@ def load(resolution,stamp):
 def dataset(resolution):
     p=ROOT/"data/v3"/str(resolution)/"manifest.json"
     if not p.exists():
-        raise HTTPException(404,f"Execute python research_grid.py --cell-km {resolution}")
+        raise HTTPException(404,f"Execute python -m backend.acquisition.research_grid --cell-km {resolution}")
     return load(resolution,p.stat().st_mtime_ns)
 
 FRONTEND = ROOT / "frontend" / "dist"
@@ -30,7 +30,7 @@ if (FRONTEND / "assets").is_dir():
 
 @app.get("/")
 def index():
-    return FileResponse(FRONTEND/"index.html" if (FRONTEND/"index.html").exists() else ROOT/"web_v3.html")
+    return FileResponse(FRONTEND/"index.html" if (FRONTEND/"index.html").exists() else ROOT/"legacy/web_v3.html")
 
 @app.get("/api/meta")
 def meta(resolution:int=5):
@@ -39,7 +39,7 @@ def meta(resolution:int=5):
     env_path=folder/"environment_manifest.json"
     env_years=[]
     if env_path.exists() and (folder/"environment.parquet").exists():
-        from download_prodes_v2 import sha
+        from backend.acquisition.download_prodes_v2 import sha
         env_manifest=json.loads(env_path.read_text())
         if env_manifest.get("grid_sha256")==sha(folder/"grid.parquet"):
             env_years=env_manifest.get("years",[])
@@ -98,7 +98,7 @@ def environmental_sample(resolution,start,end):
     folder=ROOT/"data/v3"/str(resolution)
     path=folder/"environment.parquet"
     if not path.exists():
-        raise HTTPException(404,f"Execute python -u environment_inpe_v3.py --cell-km {resolution}")
+        raise HTTPException(404,f"Execute python -u -m backend.acquisition.environment_inpe_v3 --cell-km {resolution}")
     with (folder/"grid.parquet").open("rb") as f:
         digest=hashlib.file_digest(f,"sha256").hexdigest()
     manifest=json.loads((folder/"environment_manifest.json").read_text())
@@ -132,7 +132,7 @@ def environment(resolution:int=5,start:int=2008,end:int=2024):
 
 @app.get("/api/model")
 def model(resolution:int=5,start:int=2008,end:int=2024,exposure:str="forest"):
-    from model_v3 import fit_model
+    from backend.analysis.model_v3 import fit_model
     try:
         if exposure=="forest":
             d=environmental_sample(resolution,start,end)
@@ -155,12 +155,12 @@ def environmental_export(resolution:int=5,start:int=2008,end:int=2024):
     return Response(d.to_csv(index=False),media_type="text/csv",headers={"Content-Disposition":"attachment; filename=environment.csv"})
 
 def territorial_data(resolution):
-    from download_prodes_v2 import sha
+    from backend.acquisition.download_prodes_v2 import sha
     folder=ROOT/"data/v3"/str(resolution)
     target=folder/"territory"
     manifest_path=target/"manifest.json"
     if not manifest_path.exists():
-        raise HTTPException(404,f"Execute python -u territory_v3.py --cell-km {resolution}")
+        raise HTTPException(404,f"Execute python -u -m backend.acquisition.territory_v3 --cell-km {resolution}")
     manifest=json.loads(manifest_path.read_text())
     if manifest["grid_sha256"]!=sha(folder/"grid.parquet") or manifest["increment_sha256"]!=sha(ROOT/"data/v2/fragments.parquet"):
         raise HTTPException(409,"Grade ou incrementos alterados; reprocesse o território")
@@ -168,7 +168,7 @@ def territorial_data(resolution):
 
 @app.get("/api/territory")
 def territory(resolution:int=5,start:int=2008,end:int=2024):
-    from territory_v3 import LABELS
+    from backend.acquisition.territory_v3 import LABELS
     g,a,m=filtered(resolution,start,end)
     target,manifest=territorial_data(resolution)
     cov=pd.read_parquet(target/"covariates.parquet")
@@ -208,7 +208,7 @@ def territorial_export(resolution:int=5,start:int=2008,end:int=2024):
 
 @app.get("/api/territory/models")
 def territorial_models(resolution:int=5,start:int=2008,end:int=2024):
-    from model_v3 import compare_territorial_models
+    from backend.analysis.model_v3 import compare_territorial_models
     d=environmental_sample(resolution,start,end)
     target,manifest=territorial_data(resolution)
     d=d.merge(pd.read_parquet(target/"covariates.parquet"),on="cell_id",validate="many_to_one")
@@ -294,7 +294,7 @@ def proximity_export(resolution:int=5,start:int=2008,end:int=2024):
 
 @app.get("/api/landcover")
 def landcover(resolution:int=5):
-    from landcover_v3 import sha
+    from backend.acquisition.landcover_v3 import sha
     folder=ROOT/"data/v3"/str(resolution)
     target=folder/"landcover"
     if not (target/"manifest.json").exists():
@@ -406,12 +406,12 @@ def catalog(resolution:int=5):
 
 @app.get("/api/landcover/narrative")
 def landcover_narrative(resolution:int=5):
-    from environment_narrative import read_analysis
+    from backend.narratives.environment_narrative import read_analysis
     return read_analysis(landcover(resolution),resolution)
 
 @app.get("/api/monitoring")
 def recent_monitoring(resolution:int=5):
-    from landcover_v3 import sha
+    from backend.acquisition.landcover_v3 import sha
     folder=ROOT/"data/v3"/str(resolution)
     path=folder/"monitoring"/"monitoring.json"
     if not path.exists():return {"available":False}
@@ -421,37 +421,37 @@ def recent_monitoring(resolution:int=5):
 
 @app.get("/api/explorer/meta")
 def explorer_meta(resolution:int=5):
-    from environment_explorer import metadata
+    from backend.analysis.environment_explorer import metadata
     return metadata(resolution)
 
 @app.get("/api/explorer/map")
 def explorer_map(resolution:int=5,year:int=2025,mode:str="dominant",code:int=1,from_code:int=1,to_code:int=3,municipality:str=""):
-    from environment_explorer import explore
+    from backend.analysis.environment_explorer import explore
     g=explore(resolution,year,mode,code,from_code,to_code,municipality)
     return Response(g.to_json(drop_id=True),media_type="application/geo+json")
 
 @app.get("/api/explorer/cell")
 def explorer_cell(resolution:int=5,cell_id:str=""):
-    from environment_explorer import profile
+    from backend.analysis.environment_explorer import profile
     return profile(resolution,cell_id)
 
 @app.get("/api/explorer/export")
 def explorer_export(resolution:int=5,year:int=2025,mode:str="dominant",code:int=1,from_code:int=1,to_code:int=3,municipality:str=""):
-    from environment_explorer import explore
+    from backend.analysis.environment_explorer import explore
     g=explore(resolution,year,mode,code,from_code,to_code,municipality).drop(columns="geometry")
     g["mode"]=mode;g["year"]=year if mode!="change" else None
     g["code"]=code if mode=="coverage" else None
     g["from_code"]=from_code if mode=="change" else None
     g["to_code"]=to_code if mode=="change" else None
     if mode=="change":
-        from environment_explorer import inputs
+        from backend.analysis.environment_explorer import inputs
         g["start_year"],g["end_year"]=inputs(resolution)[2]["transition"]
     return Response(g.to_csv(index=False),media_type="text/csv",headers={"Content-Disposition":"attachment; filename=mapbiomas-exploracao.csv"})
 
 @app.get("/api/explorer/municipal")
 def explorer_municipal():
-    from municipal_landcover import TARGET,BOUNDARY,sha
-    from environment_explorer import municipalities
+    from backend.acquisition.municipal_landcover import TARGET,BOUNDARY,sha
+    from backend.analysis.environment_explorer import municipalities
     p=TARGET/"manifest.json"
     if not p.exists():return {"available":False}
     m=json.loads(p.read_text())
@@ -464,14 +464,14 @@ def explorer_municipal():
 
 @app.get("/api/dynamics/transitions")
 def dynamics_transitions():
-    from annual_dynamics import load
+    from backend.acquisition.annual_dynamics import load
     try:return load()
     except FileNotFoundError:return {"available":False}
     except ValueError as e:raise HTTPException(409,str(e))
 
 @app.get("/api/dynamics/export")
 def dynamics_export():
-    from annual_dynamics import load
+    from backend.acquisition.annual_dynamics import load
     try:d=load()
     except FileNotFoundError:raise HTTPException(404,"Base municipal indisponível")
     except ValueError as e:raise HTTPException(409,str(e))
@@ -481,20 +481,20 @@ def dynamics_export():
 
 @app.get("/api/dynamics/narrative")
 def dynamics_narrative(resolution:int=5):
-    from dynamics_narrative import read
+    from backend.narratives.dynamics_narrative import read
     try:return read(resolution)
     except ValueError as e:raise HTTPException(409,str(e))
 
 
 @app.get("/api/road-landcover")
 def road_landcover_data():
-    from road_landcover import load
+    from backend.acquisition.road_landcover import load
     try:return load()
     except ValueError as e:raise HTTPException(409,str(e))
 
 @app.get("/api/road-landcover/map")
 def road_landcover_map(municipality:str=""):
-    from road_landcover import zones
+    from backend.acquisition.road_landcover import zones
     g=zones()
     if municipality:g=g[g.CD_MUN==municipality]
     g=g.to_crs(4326)
@@ -504,12 +504,12 @@ def road_landcover_map(municipality:str=""):
 
 @app.get("/api/road-landcover/association")
 def road_landcover_association(resolution:int=5,municipality:str=""):
-    from road_association import analyze
+    from backend.analysis.road_association import analyze
     return analyze(resolution,municipality)
 
 @app.get("/api/road-landcover/export")
 def road_landcover_export(kind:str="coverage"):
-    from road_landcover import OUT,load
+    from backend.acquisition.road_landcover import OUT,load
     if kind not in ("coverage","transitions"):raise HTTPException(422,"Tipo inválido")
     try:d=load()
     except ValueError as e:raise HTTPException(409,str(e))
@@ -519,14 +519,14 @@ def road_landcover_export(kind:str="coverage"):
 
 @app.get("/api/road-landcover/narrative")
 def road_landcover_narrative(resolution:int=5):
-    from road_narrative import read
+    from backend.narratives.road_narrative import read
     try:return read(resolution)
     except ValueError as e:raise HTTPException(409,str(e))
 
 
 @app.get("/api/mapbiomas/spatial")
 def mapbiomas_spatial(resolution:int=5,mode:str="change",year:int|None=None,code:int=1,from_code:int=1,to_code:int=3,neighbor:str="rook",permutations:int=Query(999,ge=99,le=9999)):
-    from mapbiomas_spatial import analyze
+    from backend.analysis.mapbiomas_spatial import analyze
     try:return analyze(resolution,mode,year,code,from_code,to_code,neighbor,permutations)
     except ValueError as e:raise HTTPException(422,str(e))
 
@@ -542,6 +542,6 @@ def mapbiomas_spatial_export(resolution:int=5,mode:str="change",year:int|None=No
 
 @app.get("/api/mapbiomas/spatial/narrative")
 def mapbiomas_spatial_narrative(resolution:int=5):
-    from spatial_narrative import read
+    from backend.narratives.spatial_narrative import read
     try:return read(resolution)
     except ValueError as e:raise HTTPException(409,str(e))

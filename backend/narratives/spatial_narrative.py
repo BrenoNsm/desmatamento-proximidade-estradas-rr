@@ -8,12 +8,12 @@ from datetime import datetime,timezone
 from pathlib import Path
 from urllib.request import Request,urlopen
 from urllib.error import HTTPError,URLError
-from environment_narrative import ROOT,MODEL,ENDPOINT,SKILL,fingerprint,monitoring_context
-from landcover_v3 import sha
+from backend.narratives.environment_narrative import ROOT,MODEL,ENDPOINT,SKILL,fingerprint,monitoring_context
+from backend.acquisition.landcover_v3 import sha
 
 VERSION=1
 def context(resolution):
-    from mapbiomas_spatial import analyze
+    from backend.analysis.mapbiomas_spatial import analyze
     r=analyze(resolution=resolution,mode="change",neighbor="rook",permutations=999)
     mun=[]
     for m in r["municipalities"]:

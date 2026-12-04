@@ -1,7 +1,7 @@
 import geopandas as gpd
 import pytest
 from shapely.geometry import box, LineString
-from pipeline_v2 import DIST, rings_from_roads, hectares
+from backend.acquisition.pipeline_v2 import DIST, rings_from_roads, hectares
 
 def test_rings_partition_and_area():
     aoi = gpd.GeoDataFrame(geometry=[box(0,0,40000,40000)], crs=DIST)
@@ -21,7 +21,7 @@ def test_municipal_split():
 
 def test_clip_removes_boundary_contacts_and_preserves_polygon_parts():
     from shapely.geometry import GeometryCollection, Point
-    from pipeline_v2 import polygons
+    from backend.acquisition.pipeline_v2 import polygons
     aoi = gpd.GeoDataFrame(geometry=[box(0,0,1000,1000)], crs=DIST)
     source = gpd.GeoDataFrame({"year":[2020,2021,2022]}, geometry=[
         box(100,100,300,300), box(1000,100,1200,300),

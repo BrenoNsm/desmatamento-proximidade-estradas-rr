@@ -13,10 +13,10 @@ import geopandas as gpd
 import pandas as pd
 import numpy as np
 from shapely import union_all
-from pipeline_v2 import AREA, polygons
-from download_prodes_v2 import acquire_prodes, sha
+from backend.acquisition.pipeline_v2 import AREA, polygons
+from backend.acquisition.download_prodes_v2 import acquire_prodes, sha
 
-ROOT=Path(__file__).resolve().parent
+from backend.core.paths import ROOT
 ENDPOINT="https://terrabrasilis.dpi.inpe.br/geoserver/prodes-amazon-nb/ows"
 # Only explicitly named baseline classes; never substitute annual or current cumulative data.
 ALIASES={

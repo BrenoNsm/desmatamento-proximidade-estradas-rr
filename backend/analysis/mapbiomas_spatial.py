@@ -5,8 +5,8 @@ import numpy as np
 import pandas as pd
 from scipy.sparse import csr_matrix
 from statsmodels.stats.multitest import multipletests
-from environment_explorer import inputs, municipalities, assigned
-from landcover_v3 import sha
+from backend.analysis.environment_explorer import inputs, municipalities, assigned
+from backend.acquisition.landcover_v3 import sha
 
 VERSION=1
 SEED=42

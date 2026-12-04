@@ -1,8 +1,8 @@
 import geopandas as gpd
 import pytest
 from shapely.geometry import box
-from pipeline_v2 import AREA
-from environment_inpe_v3 import reconstruct,resolve
+from backend.acquisition.pipeline_v2 import AREA
+from backend.acquisition.environment_inpe_v3 import reconstruct,resolve
 
 def test_reconstruct_overlaps_and_prior_years():
     grid=gpd.GeoDataFrame({"cell_id":["a"]},geometry=[box(0,0,1000,1000)],crs=AREA)

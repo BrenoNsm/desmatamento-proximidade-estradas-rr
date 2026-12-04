@@ -7,10 +7,10 @@ from datetime import datetime,timezone
 from pathlib import Path
 import geopandas as gpd
 import pandas as pd
-from landcover_v3 import ASSET,GROUPS,SOURCE,sha,grouped,reduce
-from pipeline_v2 import AREA
+from backend.acquisition.landcover_v3 import ASSET,GROUPS,SOURCE,sha,grouped,reduce
+from backend.acquisition.pipeline_v2 import AREA
 
-ROOT=Path(__file__).resolve().parent
+from backend.core.paths import ROOT
 BOUNDARY=ROOT/"data/v2/municipalities.parquet"
 TARGET=ROOT/"data/v3/municipal"
 

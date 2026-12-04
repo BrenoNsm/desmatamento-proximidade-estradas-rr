@@ -2,7 +2,7 @@
 import json
 import numpy as np
 import pandas as pd
-from environment_explorer import inputs,municipalities,assigned
+from backend.analysis.environment_explorer import inputs,municipalities,assigned
 
 def analyze(resolution,municipality=""):
     _,target,m,g=inputs(resolution)

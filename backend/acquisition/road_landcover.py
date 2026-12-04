@@ -5,10 +5,10 @@ import json
 from pathlib import Path
 import geopandas as gpd
 import pandas as pd
-from landcover_v3 import ASSET,GROUPS,sha,grouped,reduce
-from pipeline_v2 import AREA
+from backend.acquisition.landcover_v3 import ASSET,GROUPS,sha,grouped,reduce
+from backend.acquisition.pipeline_v2 import AREA
 
-ROOT=Path(__file__).resolve().parent
+from backend.core.paths import ROOT
 ZONE=ROOT/"data/v2/zones.parquet"
 ROAD=ROOT/"data/v2/roads.parquet"
 OUT=ROOT/"data/v3/road_landcover"

@@ -16,9 +16,9 @@ from rasterio.vrt import WarpedVRT
 from rasterio.enums import Resampling
 from rasterio.windows import Window
 from shapely.geometry import box
-from pipeline_v2 import AREA
+from backend.acquisition.pipeline_v2 import AREA
 
-ROOT=Path(__file__).resolve().parent
+from backend.core.paths import ROOT
 URLS={11:"https://storage.googleapis.com/mapbiomas-public/initiatives/brasil/collection11/lulc/coverage/brazil_coverage/brazil_coverage-col11_{year}.tif",10:"https://storage.googleapis.com/mapbiomas-public/initiatives/brasil/collection_10/lulc/coverage/brazil_coverage_{year}.tif"}
 FOREST=[3,6,5,49]
 OPEN_NATIVE=[4,7,11,12,77,84,50,32]

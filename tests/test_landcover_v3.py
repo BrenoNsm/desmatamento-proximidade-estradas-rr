@@ -1,5 +1,5 @@
 import pytest
-from landcover_v3 import GROUPS,parse_rows
+from backend.acquisition.landcover_v3 import GROUPS,parse_rows
 
 def test_groups_disjoint():
     codes=[c for _,v in GROUPS.values() for c in v]

@@ -8,13 +8,13 @@ from datetime import datetime,timezone
 from pathlib import Path
 from urllib.request import Request,urlopen
 from urllib.error import HTTPError,URLError
-from environment_narrative import ROOT,MODEL,ENDPOINT,SKILL,fingerprint,monitoring_context
-from landcover_v3 import sha
+from backend.narratives.environment_narrative import ROOT,MODEL,ENDPOINT,SKILL,fingerprint,monitoring_context
+from backend.acquisition.landcover_v3 import sha
 
 VERSION=1
 def context(resolution):
-    from road_landcover import load as load_road
-    from road_association import analyze
+    from backend.acquisition.road_landcover import load as load_road
+    from backend.analysis.road_association import analyze
     data=load_road()
     if not data["available"]:return None
     m=data["manifest"]

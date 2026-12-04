@@ -11,7 +11,7 @@ from pathlib import Path
 from urllib.request import Request, urlopen
 from urllib.error import HTTPError, URLError
 
-ROOT=Path(__file__).resolve().parent
+from backend.core.paths import ROOT
 MODEL="nvidia/nemotron-3.5-lightning-30b-a3b"
 ENDPOINT="https://integrate.api.nvidia.com/v1/chat/completions"
 VERSION=4
@@ -233,7 +233,7 @@ def generate(info,resolution):
 
 def main():
     p=argparse.ArgumentParser();p.add_argument("--cell-km",type=int,default=5);a=p.parse_args()
-    from api_v3 import landcover
+    from backend.api.api_v3 import landcover
     info=landcover(a.cell_km)
     if not info["available"]:p.error("MapBiomas não processado")
     r=generate(info,a.cell_km);print("[OK] Análise disponível em cache:",r["fingerprint"])

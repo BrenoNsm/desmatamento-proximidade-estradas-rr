@@ -5,9 +5,9 @@ import geopandas as gpd
 import pandas as pd
 import numpy as np
 from fastapi import HTTPException
-from landcover_v3 import sha
+from backend.acquisition.landcover_v3 import sha
 
-ROOT=Path(__file__).resolve().parent
+from backend.core.paths import ROOT
 
 def inputs(resolution):
     folder=ROOT/"data/v3"/str(resolution)
