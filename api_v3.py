@@ -522,3 +522,19 @@ def road_landcover_narrative(resolution:int=5):
     from road_narrative import read
     try:return read(resolution)
     except ValueError as e:raise HTTPException(409,str(e))
+
+
+@app.get("/api/mapbiomas/spatial")
+def mapbiomas_spatial(resolution:int=5,mode:str="change",year:int|None=None,code:int=1,from_code:int=1,to_code:int=3,neighbor:str="rook",permutations:int=Query(999,ge=99,le=9999)):
+    from mapbiomas_spatial import analyze
+    try:return analyze(resolution,mode,year,code,from_code,to_code,neighbor,permutations)
+    except ValueError as e:raise HTTPException(422,str(e))
+
+@app.get("/api/mapbiomas/spatial/export")
+def mapbiomas_spatial_export(resolution:int=5,mode:str="change",year:int|None=None,code:int=1,from_code:int=1,to_code:int=3,neighbor:str="rook",permutations:int=Query(999,ge=99,le=9999)):
+    d=mapbiomas_spatial(resolution,mode,year,code,from_code,to_code,neighbor,permutations)
+    table=pd.DataFrame([f["properties"] for f in d["grid"]["features"]])
+    table["indicator"]=d["label"];table["period"]="–".join(map(str,d["period"]))
+    table["neighbor"]=neighbor;table["permutations"]=permutations;table["resolution_km"]=resolution
+    table["seed"]=d["seed"];table["algorithm_version"]=d["version"]
+    return Response(table.to_csv(index=False),media_type="text/csv",headers={"Content-Disposition":"attachment; filename=mapbiomas-lisa.csv"})
